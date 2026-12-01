@@ -19,6 +19,6 @@ class FilterRequest extends FormRequest
             'customer_id' => ['nullable', 'integer', Rule::exists('customers', 'id')->where('company_id', $this->user()->company_id)],
             'truck_id' => ['nullable', 'integer', Rule::exists('trucks', 'id')->where('company_id', $this->user()->company_id)],
             'driver_id' => ['nullable', 'integer', Rule::exists('drivers', 'id')->where('company_id', $this->user()->company_id)],
-            'archived' => ['nullable', Rule::in(['0', '1'])], 'page' => 'nullable|integer|min:1'];
+            'show_cancelled' => ['nullable', Rule::in(['0', '1'])], 'archived' => ['nullable', Rule::in(['0', '1'])], 'page' => 'nullable|integer|min:1'];
     }
 }
