@@ -80,15 +80,15 @@ class DriverSettlementTest extends TestCase
         $this->assertSame(['01/11/2026', '30/11/2026'], array_column($rows, 'date'));
     }
 
-    public function test_all_statuses_are_included_with_their_status_visible(): void
+    public function test_cancelled_trips_are_excluded_from_rows_and_totals(): void
     {
         foreach (['programado', 'en_viaje', 'completado', 'anulado'] as $status) {
             $this->trip(['status' => $status, 'value_amount' => '100.00']);
         }
         $result = $this->settlement();
 
-        $this->assertSame(['Programado', 'En viaje', 'Completado', 'Anulado'], array_column($result['rows'], 'status'));
-        $this->assertSame(40000, $result['totals']['value']);
+        $this->assertSame(['Programado', 'En viaje', 'Completado'], array_column($result['rows'], 'status'));
+        $this->assertSame(30000, $result['totals']['value']);
     }
 
     public function test_trip_without_value_counts_as_zero_but_keeps_viaticos(): void

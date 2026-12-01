@@ -15,6 +15,7 @@ class TripReport
             ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('date', '>=', $v))
             ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('date', '<=', $v))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->unless(($filters['show_cancelled'] ?? '0') === '1' || ($filters['status'] ?? null) === 'anulado', fn ($q) => $q->where('status', '!=', 'anulado'))
             ->when($filters['customer_id'] ?? null, fn ($q, $v) => $q->where('customer_id', $v))
             ->when($filters['truck_id'] ?? null, fn ($q, $v) => $q->where('truck_id', $v))
             ->when($filters['driver_id'] ?? null, fn ($q, $v) => $q->where('driver_id', $v))

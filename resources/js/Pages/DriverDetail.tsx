@@ -108,7 +108,7 @@ export default function DriverDetail({
           />
         </div>
         <p className="report-note">
-          Incluye todos los viajes del mes, cualquiera sea su estado. Total a pagar = comisión +
+          Incluye los viajes del mes, excepto los anulados. Total a pagar = comisión +
           viáticos.
         </p>
       </Section>
@@ -121,7 +121,7 @@ export default function DriverDetail({
           </a>
         }
       >
-        <FilterBar filters={filters} period statusOptions={tripOptions} />
+        <FilterBar filters={filters} period cancelled statusOptions={tripOptions} />
         <ReportStats totals={totals} />
         <p className="report-note">
           Kilómetros y carga entregada: solo viajes completados dentro del período filtrado.

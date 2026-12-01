@@ -99,10 +99,10 @@ export default function TripDetail({
           <div className="notice warning">Motivo de anulación: {t.cancellation_reason}</div>
         )}
       </div>
-      {['programado', 'en_viaje'].includes(t.status) && (
+      {t.status !== 'anulado' && (
         <Section title="Operación del viaje">
           <div className="operation-panel">
-            {t.status === 'programado' ? (
+            {t.status === 'completado' ? null : t.status === 'programado' ? (
               <div>
                 <h3>Todo listo para salir</h3>
                 <p>Al iniciar, verificamos que el camión y el chofer estén disponibles.</p>

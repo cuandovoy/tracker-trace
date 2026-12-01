@@ -48,7 +48,9 @@ class FleetTest extends TestCase
         $this->assertSame('100000.0', Truck::find($data['truck_id'])->odometer);
         $this->assertSame(3, AuditEvent::where('subject_type', 'trips')->count());
         $this->put('/viajes/'.$trip->id, [...$data, 'origin' => 'Cambio'])->assertSessionHasErrors('operation');
+        $this->post('/viajes/'.$trip->id.'/estado', ['status' => 'anulado', 'cancellation_reason' => 'Error'])->assertSessionHasNoErrors();
         $this->post('/viajes/'.$trip->id.'/estado', ['status' => 'anulado', 'cancellation_reason' => 'Error'])->assertSessionHasErrors('operation');
+        $this->assertSame('anulado', $trip->fresh()->status);
         $this->assertSame('Montevideo', $trip->fresh()->origin);
     }
 
@@ -220,7 +222,7 @@ class FleetTest extends TestCase
             $this->post('/viajes', $data);
         }
         $this->post('/viajes/'.Trip::latest('id')->first()->id.'/estado', ['status' => 'anulado', 'cancellation_reason' => 'Cancelado']);
-        $this->get('/viajes?page=2')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Trips')->where('totals.km', 200)->where('totals.tons', 15)->where('totals.total', 23));
+        $this->get('/viajes?page=2')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Trips')->where('totals.km', 200)->where('totals.tons', 15)->where('totals.total', 22));
         $this->get('/camiones')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Fleet')->where('stats.km', 120));
         $this->get('/choferes/'.$data['driver_id'].'?from=2026-10-01&to=2026-10-31')->assertOk()->assertInertia(fn (Assert $p) => $p->where('totals.km', 120)->where('totals.tons', 10));
         $response = $this->get('/choferes/'.$data['driver_id'].'/pdf?from=2026-10-01&to=2026-10-31');

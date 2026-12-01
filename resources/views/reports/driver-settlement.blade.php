@@ -15,5 +15,5 @@ Emitido: {{ now($company->timezone)->format('d/m/Y H:i') }} ({{ $company->timezo
 <tr><td colspan="7">Viáticos ({{ $totals['viaticos_qty'] }})</td><td class="number">{{ \App\Support\Money::format($totals['viaticos']) }}</td><td colspan="3"></td></tr>
 <tr><td colspan="7">TOTAL A PAGAR</td><td class="number">{{ \App\Support\Money::format($totals['payable']) }}</td><td colspan="3"></td></tr>
 </tfoot></table>
-<p class="muted">Incluye todos los viajes del mes del chofer, cualquiera sea su estado. La comisión y los viáticos usan los valores vigentes al crear cada viaje. Importes en UYU.</p>
+<p class="muted">Incluye los viajes del mes del chofer, excepto los anulados. La comisión y los viáticos usan los valores vigentes al crear cada viaje. Importes en UYU.</p>
 </body></html>

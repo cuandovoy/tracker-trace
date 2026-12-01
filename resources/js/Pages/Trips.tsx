@@ -25,6 +25,7 @@ export default function Trips({
       <FilterBar
         filters={filters}
         period
+        cancelled
         statusOptions={tripOptions}
         extra={[
           {

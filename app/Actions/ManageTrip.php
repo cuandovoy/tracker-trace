@@ -92,7 +92,7 @@ class ManageTrip
                 $this->require($before === 'en_viaje', 'Solo se puede completar un viaje en curso.');
                 $trip->update(['status' => $target, 'actual_km' => $data['actual_km'], 'completed_at' => now()]);
             } else {
-                $this->require($target === 'anulado' && in_array($before, Trip::OPEN), 'Este viaje está cerrado.');
+                $this->require($target === 'anulado' && $before !== 'anulado', 'Este viaje ya está anulado.');
                 $trip->update(['status' => 'anulado', 'cancellation_reason' => $data['cancellation_reason']]);
             }
             Audit::record($trip, 'estado_viaje', ['from' => $before, 'to' => $target, ...$data]);

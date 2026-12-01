@@ -21,6 +21,7 @@ final class DriverSettlement
     {
         $trips = Trip::with('truck:id,plate')
             ->where('driver_id', $driver->id)
+            ->where('status', '!=', 'anulado')
             ->whereBetween('date', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()])
             ->orderBy('date')->orderBy('id')
             ->get();

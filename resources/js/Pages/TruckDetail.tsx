@@ -80,7 +80,7 @@ export default function TruckDetail({
         )}
       </Section>
       <Section title="Viajes de la unidad">
-        <FilterBar filters={filters} period statusOptions={tripOptions} />
+        <FilterBar filters={filters} period cancelled statusOptions={tripOptions} />
         <ReportStats totals={totals} />
         <TripsTable trips={trips} />
       </Section>

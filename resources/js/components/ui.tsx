@@ -263,6 +263,7 @@ export function FilterBar({
   statusOptions,
   extra = [],
   archive = false,
+  cancelled = false,
   searchPlaceholder = 'Buscar…',
 }: {
   filters: Filters;
@@ -270,6 +271,7 @@ export function FilterBar({
   statusOptions?: Option[];
   extra?: { name: string; label: string; options: Option[] }[];
   archive?: boolean;
+  cancelled?: boolean;
   searchPlaceholder?: string;
 }) {
   const currentPath = usePage().url.split('?')[0];
@@ -345,6 +347,17 @@ export function FilterBar({
             <option value="0">Activos</option>
             <option value="1">Archivados</option>
           </select>
+        </label>
+      )}
+      {cancelled && (
+        <label className="check-field">
+          <input
+            type="checkbox"
+            name="show_cancelled"
+            value="1"
+            defaultChecked={filters.show_cancelled === '1'}
+          />
+          <span>Mostrar anulados</span>
         </label>
       )}
       <button className="btn dark" disabled={busy}>
