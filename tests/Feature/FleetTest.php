@@ -216,8 +216,8 @@ class FleetTest extends TestCase
         $this->travelTo(Carbon::parse('2026-10-10 12:00:00', 'America/Montevideo'));
         $this->operator();
         $data = $this->payload();
-        $this->post('/viajes', [...$data, 'historical' => true, 'actual_km' => 120, 'tons' => 10]);
-        $this->post('/viajes', [...$data, 'historical' => true, 'actual_km' => 80, 'tons' => 5, 'date' => '2026-09-30']);
+        $this->post('/viajes', [...$data, 'status' => 'completado', 'actual_km' => 120, 'tons' => 10]);
+        $this->post('/viajes', [...$data, 'status' => 'completado', 'actual_km' => 80, 'tons' => 5, 'date' => '2026-09-30']);
         for ($i = 0; $i < 21; $i++) {
             $this->post('/viajes', $data);
         }
@@ -235,9 +235,81 @@ class FleetTest extends TestCase
     {
         $user = $this->operator('operator');
         $data = $this->payload();
-        $this->post('/viajes', [...$data, 'historical' => true, 'actual_km' => 100])->assertSessionHasErrors('operation');
+        $this->post('/viajes', [...$data, 'status' => 'completado', 'actual_km' => 100])->assertSessionHasErrors('operation');
         $user->update(['role' => 'admin']);
-        $this->post('/viajes', [...$data, 'historical' => true])->assertSessionHasErrors('actual_km');
+        $this->post('/viajes', [...$data, 'status' => 'completado'])->assertSessionHasErrors('actual_km');
+        $this->assertSame(0, Trip::count());
+    }
+
+    public function test_trip_is_created_as_scheduled_by_default(): void
+    {
+        $this->operator('operator');
+        $this->post('/viajes', $this->payload())->assertSessionHasNoErrors();
+        $trip = Trip::firstOrFail();
+        $this->assertSame('programado', $trip->status);
+        $this->assertNull($trip->started_at);
+        $this->assertFalse($trip->historical);
+    }
+
+    public function test_trip_can_be_created_already_in_progress(): void
+    {
+        $this->operator('operator');
+        $this->post('/viajes', [...$this->payload(), 'status' => 'en_viaje'])->assertSessionHasNoErrors();
+        $trip = Trip::firstOrFail();
+        $this->assertSame('en_viaje', $trip->status);
+        $this->assertNotNull($trip->started_at);
+        $this->assertFalse($trip->historical);
+    }
+
+    public function test_trip_cannot_be_created_in_progress_for_truck_in_maintenance(): void
+    {
+        $this->operator();
+        $truck = Truck::factory()->create(['maintenance' => true]);
+        $this->post('/viajes', [...$this->payload($truck), 'status' => 'en_viaje'])->assertSessionHasErrors('operation');
+        $this->assertSame(0, Trip::count());
+    }
+
+    public function test_trip_cannot_be_created_in_progress_when_truck_or_driver_is_already_running(): void
+    {
+        $this->operator();
+        $truck = Truck::factory()->create();
+        $driver = Driver::factory()->create();
+        $this->post('/viajes', [...$this->payload($truck, $driver), 'status' => 'en_viaje'])->assertSessionHasNoErrors();
+        $this->post('/viajes', [...$this->payload($truck), 'status' => 'en_viaje'])->assertSessionHasErrors('operation');
+        $this->post('/viajes', [...$this->payload(null, $driver), 'status' => 'en_viaje'])->assertSessionHasErrors('operation');
+        $this->assertSame(1, Trip::count());
+    }
+
+    public function test_admin_can_create_a_completed_trip(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-10 12:00:00', 'America/Montevideo'));
+        $this->operator();
+        $this->post('/viajes', [...$this->payload(), 'status' => 'completado', 'actual_km' => 480])->assertSessionHasNoErrors();
+        $trip = Trip::firstOrFail();
+        $this->assertSame('completado', $trip->status);
+        $this->assertTrue($trip->historical);
+        $this->assertSame('480.0', $trip->actual_km);
+        $this->assertNotNull($trip->completed_at);
+    }
+
+    public function test_operator_cannot_create_a_completed_trip(): void
+    {
+        $this->operator('operator');
+        $this->post('/viajes', [...$this->payload(), 'status' => 'completado', 'actual_km' => 480])->assertSessionHasErrors('operation');
+        $this->assertSame(0, Trip::count());
+    }
+
+    public function test_completed_trip_requires_actual_distance(): void
+    {
+        $this->operator();
+        $this->post('/viajes', [...$this->payload(), 'status' => 'completado'])->assertSessionHasErrors('actual_km');
+        $this->assertSame(0, Trip::count());
+    }
+
+    public function test_trip_cannot_be_created_with_a_status_other_than_the_allowed_ones(): void
+    {
+        $this->operator();
+        $this->post('/viajes', [...$this->payload(), 'status' => 'anulado'])->assertSessionHasErrors('status');
         $this->assertSame(0, Trip::count());
     }
 

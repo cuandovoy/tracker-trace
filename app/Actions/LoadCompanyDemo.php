@@ -61,7 +61,7 @@ class LoadCompanyDemo
                     'cargo' => $cargo.' · Prueba', 'tons' => 18.5,
                     'planned_km' => $distance, 'notes' => 'Datos de prueba cargados desde Configuración.',
                 ];
-                $this->trips->save([...$data, 'date' => $today->copy()->subDays($index + 1)->toDateString(), 'historical' => true, 'actual_km' => $distance + 4.5]);
+                $this->trips->save([...$data, 'date' => $today->copy()->subDays($index + 1)->toDateString(), 'status' => 'completado', 'actual_km' => $distance + 4.5]);
                 $trip = $this->trips->save([...$data, 'date' => $today->toDateString()]);
                 if ($index === 0) {
                     $this->trips->transition($trip, 'en_viaje');
