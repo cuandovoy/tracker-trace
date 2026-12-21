@@ -55,6 +55,7 @@ class ManageTrip
             } else {
                 $started = $status === 'en_viaje';
                 if ($started) {
+                    $this->require($data['date'] <= now(auth()->user()->company->timezone)->toDateString(), 'Un viaje con fecha futura no puede estar en viaje.');
                     $this->requireCanStart($truck, Driver::findOrFail($data['driver_id']), $data['tons'] ?? null);
                 }
                 $trip = Trip::create([...$data, 'status' => $status, 'historical' => $historical, 'started_at' => $started ? now() : null, 'completed_at' => $historical ? now() : null, 'created_by' => auth()->id()]);

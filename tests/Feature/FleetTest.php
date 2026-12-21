@@ -261,6 +261,17 @@ class FleetTest extends TestCase
         $this->assertFalse($trip->historical);
     }
 
+    public function test_trip_cannot_be_created_in_progress_with_a_future_date(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-10 12:00:00', 'America/Montevideo'));
+        $this->operator('operator');
+        $this->post('/viajes', [...$this->payload(), 'status' => 'en_viaje', 'date' => '2026-10-11'])->assertSessionHasErrors('operation');
+        $this->assertSame(0, Trip::count());
+        $this->post('/viajes', [...$this->payload(), 'status' => 'en_viaje', 'date' => '2026-10-10'])->assertSessionHasNoErrors();
+        $this->post('/viajes', [...$this->payload(), 'status' => 'en_viaje', 'date' => '2026-10-01'])->assertSessionHasNoErrors();
+        $this->assertSame(2, Trip::count());
+    }
+
     public function test_trip_cannot_be_created_in_progress_for_truck_in_maintenance(): void
     {
         $this->operator();
