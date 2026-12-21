@@ -38,7 +38,7 @@ class TripEditTest extends TestCase
             'customer_id' => (string) $customer->id, 'origin_location_id' => (string) $origin->id, 'destination_location_id' => (string) $destination->id,
             'date' => '2026-11-17', 'truck_id' => (string) $truck->id, 'driver_id' => (string) $driver->id, 'cargo' => 'Cemento',
             'origin' => 'Nueva Palmira', 'destination' => 'Montevideo', 'tons' => '14.55', 'planned_km' => '501.0', 'notes' => '',
-            'value_amount' => '88000', 'collected' => true, 'viaticos_qty' => '2', 'historical' => false, 'actual_km' => '',
+            'value_amount' => '88000', 'collected' => true, 'viaticos_qty' => '2', 'actual_km' => '',
         ], ...$extra];
     }
 

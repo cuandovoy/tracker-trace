@@ -92,13 +92,17 @@ export default function TripForm({
     },
     { name: 'collected', label: 'Cobrado', type: 'checkbox', wide: true },
     { name: 'notes', label: 'Observaciones', type: 'textarea', wide: true },
-    ...(!t && isAdmin
+    ...(!t
       ? [
           {
-            name: 'historical',
-            label: 'Registrar como viaje histórico completado',
-            type: 'checkbox',
-            wide: true,
+            name: 'status',
+            label: 'Estado',
+            required: true,
+            options: [
+              { value: 'programado', label: 'Programado' },
+              { value: 'en_viaje', label: 'En viaje' },
+              ...(isAdmin ? [{ value: 'completado', label: 'Completado' }] : []),
+            ],
           },
           {
             name: 'actual_km',
@@ -107,14 +111,14 @@ export default function TripForm({
             step: '0.1',
             min: 0,
             required: true,
-            showWhen: 'historical',
+            showWhen: { field: 'status', equals: 'completado' },
           },
         ]
       : []),
   ];
   return (
     <Layout
-      title={t ? `Editar viaje #${t.id}` : 'Programar un viaje'}
+      title={t ? `Editar viaje #${t.id}` : 'Nuevo viaje'}
       description="Asigná la unidad, el chofer y los datos del recorrido."
     >
       <Back href={cancel} />
@@ -164,7 +168,7 @@ export default function TripForm({
           value_amount: t?.value_amount ?? '',
           collected: t?.collected ?? false,
           viaticos_qty: String(t?.viaticos_qty ?? 0),
-          historical: false,
+          status: 'programado',
           actual_km: '',
         }}
       />

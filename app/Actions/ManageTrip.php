@@ -20,7 +20,8 @@ class ManageTrip
                 $trip->refresh();
                 $this->require($trip->status === 'programado', 'Solo se pueden editar viajes programados.');
             }
-            $historical = ! $trip && ! empty($data['historical']);
+            $status = $trip ? $trip->status : ($data['status'] ?? 'programado');
+            $historical = ! $trip && $status === 'completado';
             $this->require(! $historical || auth()->user()->isAdmin(), 'Solo un administrador puede cargar históricos.');
             if ($historical) {
                 $this->require($data['date'] <= now(auth()->user()->company->timezone)->toDateString(), 'La fecha histórica no puede ser futura.');
@@ -45,14 +46,19 @@ class ManageTrip
                     $data[$field] = Location::findOrFail($data[$key])->address;
                 }
             }
-            unset($data['historical']);
+            unset($data['status'], $data['historical']);
             if (! $historical) {
                 unset($data['actual_km']);
             }
             if ($trip) {
                 $trip->update($data);
             } else {
-                $trip = Trip::create([...$data, 'status' => $historical ? 'completado' : 'programado', 'historical' => $historical, 'completed_at' => $historical ? now() : null, 'created_by' => auth()->id()]);
+                $started = $status === 'en_viaje';
+                if ($started) {
+                    $this->require($data['date'] <= now(auth()->user()->company->timezone)->toDateString(), 'Un viaje con fecha futura no puede estar en viaje.');
+                    $this->requireCanStart($truck, Driver::findOrFail($data['driver_id']), $data['tons'] ?? null);
+                }
+                $trip = Trip::create([...$data, 'status' => $status, 'historical' => $historical, 'started_at' => $started ? now() : null, 'completed_at' => $historical ? now() : null, 'created_by' => auth()->id()]);
             }
             Audit::record($trip, $before ? 'viaje_editado' : 'viaje_creado', ['before' => $before, 'after' => $trip->getAttributes()]);
 
@@ -83,10 +89,7 @@ class ManageTrip
                 $this->require($before === 'programado', 'El viaje ya no está programado.');
                 $truck = Truck::findOrFail($trip->truck_id);
                 $driver = Driver::findOrFail($trip->driver_id);
-                $this->require(! $truck->archived_at && ! $driver->archived_at, 'El camión o chofer está archivado.');
-                $this->require(! $truck->maintenance, 'El camión está en mantenimiento.');
-                $this->require($trip->tons === null || (float) $trip->tons <= (float) $truck->capacity_tons, 'La carga supera la capacidad actual del camión.');
-                $this->require(! Trip::where('status', 'en_viaje')->where(fn ($q) => $q->where('truck_id', $truck->id)->orWhere('driver_id', $driver->id))->exists(), 'El camión o chofer ya tiene un viaje en curso.');
+                $this->requireCanStart($truck, $driver, $trip->tons);
                 $trip->update(['status' => $target, 'started_at' => now()]);
             } elseif ($target === 'completado') {
                 $this->require($before === 'en_viaje', 'Solo se puede completar un viaje en curso.');
@@ -97,6 +100,14 @@ class ManageTrip
             }
             Audit::record($trip, 'estado_viaje', ['from' => $before, 'to' => $target, ...$data]);
         });
+    }
+
+    private function requireCanStart(Truck $truck, Driver $driver, string|float|int|null $tons): void
+    {
+        $this->require(! $truck->archived_at && ! $driver->archived_at, 'El camión o chofer está archivado.');
+        $this->require(! $truck->maintenance, 'El camión está en mantenimiento.');
+        $this->require($tons === null || (float) $tons <= (float) $truck->capacity_tons, 'La carga supera la capacidad actual del camión.');
+        $this->require(! Trip::where('status', 'en_viaje')->where(fn ($q) => $q->where('truck_id', $truck->id)->orWhere('driver_id', $driver->id))->exists(), 'El camión o chofer ya tiene un viaje en curso.');
     }
 
     private function require(bool $condition, string $message): void

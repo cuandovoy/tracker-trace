@@ -38,7 +38,7 @@ class DemoSeeder extends Seeder
                     $driver = Driver::create(['name' => $names[$i], 'license' => 'DEMO-'.($i + 1), 'category' => 'Profesional', 'phone' => '099 000 00'.$i, 'hired_on' => '2020-03-01']);
                     app(ManageAssignment::class)->assign($driver, $truck->id);
                     $data = ['truck_id' => $truck->id, 'driver_id' => $driver->id, 'date' => now()->subDays($i + 1)->toDateString(), 'origin' => 'Montevideo', 'destination' => ['Rivera', 'Colonia', 'Fray Bentos', 'Minas', 'Salto', 'Maldonado'][$i], 'cargo' => ['Carga general', 'Lácteos', 'Celulosa', 'Cemento', 'Granos', 'Bebidas'][$i], 'tons' => 20, 'planned_km' => 112 + $i * 65, 'notes' => 'Datos de demostración.'];
-                    app(ManageTrip::class)->save([...$data, 'historical' => true, 'actual_km' => 120 + $i * 65]);
+                    app(ManageTrip::class)->save([...$data, 'status' => 'completado', 'actual_km' => 120 + $i * 65]);
                     if ($i !== 3) {
                         $trip = app(ManageTrip::class)->save([...$data, 'date' => now()->toDateString()]);
                         if ($i === 0 || $i === 2) {

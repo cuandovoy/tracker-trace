@@ -462,6 +462,11 @@ export function ArchiveButton({ url, archived }: { url: string; archived: boolea
     </button>
   );
 }
+function isVisible(f: Field, data: Record<string, unknown>) {
+  if (!f.showWhen) return true;
+  if (typeof f.showWhen === 'string') return Boolean(data[f.showWhen]);
+  return data[f.showWhen.field] === f.showWhen.equals;
+}
 export type Field = {
   name: string;
   label: string;
@@ -473,7 +478,7 @@ export type Field = {
   max?: number | string;
   step?: string;
   wide?: boolean;
-  showWhen?: string;
+  showWhen?: string | { field: string; equals: string };
 };
 export function Editor({
   url,
@@ -503,7 +508,7 @@ export function Editor({
     <form onSubmit={save} className="editor">
       <div className="form-grid">
         {fields
-          .filter((f) => !f.showWhen || form.data[f.showWhen])
+          .filter((f) => isVisible(f, form.data))
           .map((f) => (
             <div key={f.name} className={f.wide ? 'field wide' : 'field'}>
               {f.type === 'checkbox' ? (
